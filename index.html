@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Apto Sodo</title>
+  <link rel="icon" type="image/png" href="icon_2.png" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: #141210;
+      color: #efefef;
+      font-family: Verdana, Geneva, Tahoma, sans-serif;
+      line-height: 1.4;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    .page-wrapper {
+      max-width: 960px;
+      margin: 0 auto;
+      min-height: 100vh;
+    }
+
+    .top-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px 6px;
+      flex-wrap: wrap;
+    }
+
+    .audio-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background-color: #120d0a;
+      border: 1px solid #594436;
+      padding: 4px 10px;
+    }
+
+    .audio-btn {
+      background: none;
+      border: 2px solid transparent;
+      color: #ff7714;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px;
+    }
+
+    .audio-btn:hover,
+    .audio-btn:focus-visible {
+      color: #ffa666;
+      border-color: #ffffff;
+      outline: none;
+    }
+
+    .audio-icon {
+      width: 24px;
+      height: 24px;
+      display: block;
+    }
+
+    .volume-wrap {
+      display: inline-flex;
+      align-items: center;
+      border: 2px solid transparent;
+      padding: 2px;
+    }
+
+    .volume-wrap:hover,
+    .volume-wrap:focus-within {
+      border-color: #ffffff;
+    }
+
+    .volume-slider {
+      width: 84px;
+      accent-color: #ff7714;
+      cursor: pointer;
+    }
+
+    .flags-row {
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+    }
+
+    .flag-btn {
+      background: none;
+      border: 2px solid transparent;
+      padding: 2px;
+      cursor: pointer;
+      display: inline-flex;
+    }
+
+    .flag-btn:hover,
+    .flag-btn:focus-visible,
+    .flag-btn.active {
+      border-color: #ffffff;
+      outline: none;
+    }
+
+    .flag {
+      width: 52px;
+      height: 32px;
+      object-fit: cover;
+      border: 1px solid #333;
+      display: block;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.65fr 1fr;
+      gap: 24px;
+      padding: 8px 16px 32px;
+      align-items: start;
+    }
+
+    .left-col,
+    .right-col {
+      position: relative;
+    }
+
+    .info-section {
+      position: relative;
+      margin-bottom: 18px;
+      background-color: rgba(20, 18, 16, 0.85);
+      padding: 6px 10px;
+    }
+
+    .info-section h2 {
+      font-size: 1.85rem;
+      font-weight: normal;
+      color: #ff7714;
+      margin-bottom: 2px;
+    }
+
+    .section-line {
+      border: none;
+      border-top: 2px solid #e66300;
+      margin-bottom: 8px;
+    }
+
+    .profile-box {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .icon-download-wrap {
+      position: relative;
+      display: inline-flex;
+      flex-shrink: 0;
+    }
+
+    .avatar-link {
+      display: inline-flex;
+      border: 2px solid transparent;
+      padding: 2px;
+      text-decoration: none;
+    }
+
+    .avatar-link:hover,
+    .avatar-link:focus-visible {
+      border-color: #ffffff;
+      outline: none;
+    }
+
+    .avatar {
+      width: 132px;
+      height: 132px;
+      object-fit: cover;
+      border: 2px solid #b5b5b5;
+      display: block;
+    }
+
+    .detail-list {
+      list-style: none;
+      font-size: 1rem;
+      color: #efefef;
+    }
+
+    .detail-list.compact li {
+      font-size: 0.88rem;
+      margin-bottom: 2px;
+    }
+
+    .body-text {
+      font-size: 0.92rem;
+      color: #efefef;
+    }
+
+    .badges-row {
+      display: flex;
+      gap: 16px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      width: 112px;
+      height: 112px;
+      background-image: url("button.png");
+      background-size: cover;
+      background-position: center;
+      border-radius: 50%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: #000000;
+      padding: 10px;
+    }
+
+    .badge-top {
+      font-size: 0.72rem;
+      font-weight: bold;
+    }
+
+    .badge-main {
+      font-size: 1.75rem;
+      font-weight: normal;
+    }
+
+    .badge-letter {
+      font-size: 2.2rem;
+      line-height: 1;
+    }
+
+    .badge-bottom {
+      font-size: 0.65rem;
+      font-weight: bold;
+      margin-top: 2px;
+    }
+
+    .badge-icon {
+      width: 46px;
+      height: 46px;
+      object-fit: contain;
+    }
+
+    .render-wrap {
+      position: relative;
+      padding: 2px;
+    }
+
+    .render-frame {
+      border: 14px solid #3b3531;
+      background-color: rgba(20, 18, 16, 0.85);
+      padding: 8px;
+    }
+
+    .character-render {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .yt-link-wrap {
+      margin-top: 12px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .yt-link {
+      display: inline-block;
+      border: 2px solid transparent;
+      padding: 2px;
+      text-decoration: none;
+    }
+
+    .yt-link:hover,
+    .yt-link:focus-visible {
+      border-color: #ffffff;
+      outline: none;
+    }
+
+    .yt-icon {
+      width: 84px;
+      height: auto;
+      display: block;
+    }
+
+    .ng-link,
+    .wiki-link {
+      display: inline-flex;
+      border: 2px solid transparent;
+      padding: 2px;
+      text-decoration: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ng-link:hover,
+    .ng-link:focus-visible,
+    .wiki-link:hover,
+    .wiki-link:focus-visible {
+      border-color: #ffffff;
+      outline: none;
+    }
+
+    .ng-icon,
+    .wiki-icon {
+      width: 56px;
+      height: 56px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .page-footer-note {
+      text-align: center;
+      padding: 16px 12px 24px;
+      font-size: 0.78rem;
+      color: #efefef;
+      opacity: 0.08;
+      user-select: none;
+    }
+
+    @media (max-width: 720px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .profile-box {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-wrapper">
+    <div class="top-actions">
+      <div class="audio-controls">
+        <audio id="bg-audio" src="audio.mp3" loop preload="metadata"></audio>
+        <button
+          type="button"
+          id="audio-toggle"
+          class="audio-btn"
+          aria-label="Play / Pause"
+          title="Play / Pause"
+        >
+          <svg class="audio-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z" />
+          </svg>
+        </button>
+        <div id="volume-wrap" class="volume-wrap" title="credit to 2ndgear">
+          <input
+            type="range"
+            id="volume-slider"
+            class="volume-slider"
+            min="0"
+            max="1"
+            step="0.01"
+            value="0.4"
+            aria-label="Volume"
+          />
+        </div>
+      </div>
+
+      <div class="flags-row">
+        <button type="button" class="flag-btn" onclick="setLanguage('ja')" title="日本語">
+          <img src="japan.png" alt="Japanese" class="flag" />
+        </button>
+        <button type="button" class="flag-btn" onclick="setLanguage('fr')" title="Français">
+          <img src="french.png" alt="French" class="flag" />
+        </button>
+        <button type="button" class="flag-btn active" onclick="setLanguage('en')" title="English">
+          <img src="canada.png" alt="English (Canada)" class="flag" />
+        </button>
+      </div>
+    </div>
+
+    <main class="main-grid">
+      <div class="left-col">
+        <section class="info-section">
+          <h2 data-i18n="profileHeading">Apto Sodo</h2>
+          <hr class="section-line" />
+          <div class="profile-box">
+            <div class="icon-download-wrap">
+              <a
+                id="avatar-link"
+                href="Apto.zip"
+                download="Apto.zip"
+                class="avatar-link"
+                title="voicebank download voice producer: jaidthestar, voice provider: gloamie"
+                aria-label="voicebank download voice producer: jaidthestar, voice provider: gloamie"
+              >
+                <img src="icon_2.png" alt="Apto Sodo icon" class="avatar" />
+              </a>
+            </div>
+            <ul class="detail-list">
+              <li><span data-i18n="labelWesternName">Western name:</span> <span data-i18n="valWesternName">Apto Sodo</span></li>
+              <li><span data-i18n="labelFrenchName">French name:</span> <span data-i18n="valFrenchName">Apte Sodomie</span></li>
+              <li><span data-i18n="labelJapaneseName">Japanese name:</span> <span data-i18n="valJapaneseName">アプト・ソド</span></li>
+              <li><span data-i18n="labelAge">Age:</span> <span data-i18n="valTrafficCone">Traffic Cone</span></li>
+              <li><span data-i18n="labelGender">Gender:</span> <span data-i18n="valTrafficCone">Traffic Cone</span></li>
+            </ul>
+          </div>
+        </section>
+
+        <section class="info-section">
+          <h2 data-i18n="techHeading">Technical Details</h2>
+          <hr class="section-line" />
+          <ul class="detail-list">
+            <li data-i18n="techCreator">Apto Created by: Reniophobia</li>
+            <li><span data-i18n="labelVoiceProvider">Voice Provider:</span> <span data-i18n="valVoiceProvider">Gloamie</span></li>
+            <li><span data-i18n="labelManagedBy">Managed By:</span> <span data-i18n="valManagedBy">Reniophobia, Jaidthestar</span></li>
+          </ul>
+          <div class="badges-row">
+            <div class="badge">
+              <span class="badge-top" data-i18n="badgeEncoding">encoding type</span>
+              <span class="badge-main" data-i18n="badgeEncodingVal">N/A</span>
+            </div>
+            <div class="badge">
+              <span class="badge-letter" data-i18n="badgeLetter">A</span>
+              <span class="badge-bottom" data-i18n="badgeRomanji">ROMANJI BASED</span>
+            </div>
+            <div class="badge">
+              <img src="openutau.png" alt="UTAU PC" class="badge-icon" />
+              <span class="badge-bottom" data-i18n="badgePlatform">UTAU PC</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="info-section">
+          <h2 data-i18n="distHeading">Voicebank Distribution</h2>
+          <hr class="section-line" />
+          <p class="body-text" data-i18n="distText">
+            Click the apto icon for ARPAsing English, single pitch, no Appends. CVVC Japanese is in the works.
+          </p>
+        </section>
+
+        <section class="info-section">
+          <h2 data-i18n="termsHeading">Terms of use</h2>
+          <hr class="section-line" />
+          <ul class="detail-list compact">
+            <li data-i18n="termR18">R-18 Content Allowed? Permission Required</li>
+            <li data-i18n="termCommVoice">Commercial Use of Voicebank Allowed? Permission Required</li>
+            <li data-i18n="termCommChar">Commercial Use of Character Allowed? Permission Required</li>
+            <li data-i18n="termDeriv">Do these terms apply to derivative characters/voices? Yes, even to derivatives created without permission</li>
+          </ul>
+        </section>
+
+        <section class="info-section">
+          <h2 data-i18n="charHeading">Character Details</h2>
+          <hr class="section-line" />
+          <ul class="detail-list">
+            <li><span data-i18n="labelHeight">Height:</span> <span data-i18n="valTrafficCone">Traffic Cone</span></li>
+            <li><span data-i18n="labelWeight">Weight:</span> <span data-i18n="valTrafficCone">Traffic Cone</span></li>
+            <li data-i18n="charLikes1">
+              Likes: Fanta, Blueberry Pie, her iq is 60-70 shes a bakudere, if she saw a dented or a scratched traffic cone she would treat it like a injured person, and rush to give it first aid.
+            </li>
+            <li data-i18n="charLikes2">And if one was broken, ripped, or flattened?</li>
+            <li data-i18n="charLikes3">She'd react like she just witnessed a fatal car crash.</li>
+          </ul>
+        </section>
+      </div>
+
+      <aside class="right-col">
+        <div id="render-wrap" class="render-wrap" title="credit to reniophobia">
+          <div class="render-frame">
+            <img src="Conegirl.png" alt="Apto Sodo full body render" class="character-render" />
+          </div>
+        </div>
+        <div class="yt-link-wrap">
+          <a
+            id="yt-link"
+            href="https://www.youtube.com/@aptosodo"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="yt-link"
+            title="Official Apto Sodo Youtube Channel"
+            aria-label="Official Apto Sodo Youtube Channel"
+          >
+            <img src="youtube.png" alt="YouTube" class="yt-icon" />
+          </a>
+          <a
+            id="ng-link"
+            href="https://aptosodo.newgrounds.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="ng-link"
+            title="Official Apto Sodo Newgrounds Channel credit to peaceful for the button sprite"
+            aria-label="Official Apto Sodo Newgrounds Channel credit to peaceful for the button sprite"
+          >
+            <img src="NG.png" alt="Newgrounds" class="ng-icon" />
+          </a>
+          <a
+            id="wiki-link"
+            href="https://utau.wikidot.com/utau:apto-sodo"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="wiki-link"
+            title="Official Apto Sodo Utau Wiki Page"
+            aria-label="Official Apto Sodo Utau Wiki Page"
+          >
+            <img src="aptopage.png" alt="UTAU Wiki" class="wiki-icon" />
+          </a>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="page-footer-note" aria-hidden="true">arred is a femboy</footer>
+  </div>
+
+  <script>
+    const langData = {
+      en: {
+        audioToggleTip: "Play / Pause",
+        credit1: "credit to 2ndgear",
+        credit2: "credit to jaidthestar",
+        credit3: "credit to peaceful",
+        avatarTip: "voicebank download voice producer: jaidthestar, voice provider: gloamie",
+        renderTip: "credit to reniophobia",
+        ytTip: "Official Apto Sodo Youtube Channel",
+        ngTip: "Official Apto Sodo Newgrounds Channel credit to peaceful for the button sprite",
+        wikiTip: "Official Apto Sodo Utau Wiki Page",
+        profileHeading: "Apto Sodo",
+        labelWesternName: "Western name:",
+        valWesternName: "Apto Sodo",
+        labelFrenchName: "French name:",
+        valFrenchName: "Apte Sodomie",
+        labelJapaneseName: "Japanese name:",
+        valJapaneseName: "アプト・ソド",
+        labelAge: "Age:",
+        labelGender: "Gender:",
+        valTrafficCone: "Traffic Cone",
+        techHeading: "Technical Details",
+        techCreator: "Apto Created by: Reniophobia",
+        labelVoiceProvider: "Voice Provider:",
+        valVoiceProvider: "Gloamie",
+        labelManagedBy: "Managed By:",
+        valManagedBy: "Reniophobia, Jaidthestar",
+        badgeEncoding: "encoding type",
+        badgeEncodingVal: "N/A",
+        badgeLetter: "A",
+        badgeRomanji: "ROMANJI BASED",
+        badgePlatform: "UTAU PC",
+        distHeading: "Voicebank Distribution",
+        distText: "Click the apto icon for ARPAsing English, single pitch, no Appends. CVVC Japanese is in the works.",
+        termsHeading: "Terms of use",
+        termR18: "R-18 Content Allowed? Permission Required",
+        termCommVoice: "Commercial Use of Voicebank Allowed? Permission Required",
+        termCommChar: "Commercial Use of Character Allowed? Permission Required",
+        termDeriv: "Do these terms apply to derivative characters/voices? Yes, even to derivatives created without permission",
+        charHeading: "Character Details",
+        labelHeight: "Height:",
+        labelWeight: "Weight:",
+        charLikes1: "Likes: Fanta, Blueberry Pie, her iq is 60-70 shes a bakudere, if she saw a dented or a scratched traffic cone she would treat it like a injured person, and rush to give it first aid.",
+        charLikes2: "And if one was broken, ripped, or flattened?",
+        charLikes3: "She'd react like she just witnessed a fatal car crash."
+      },
+      fr: {
+        audioToggleTip: "Lecture / Pause",
+        credit1: "crédit à 2ndgear",
+        credit2: "crédit à jaidthestar",
+        credit3: "crédit à peaceful",
+        avatarTip: "téléchargement voicebank producteur vocal : jaidthestar, fournisseur de voix : gloamie",
+        renderTip: "crédit à reniophobia",
+        ytTip: "Chaîne YouTube officielle d'Apte Sodomie",
+        ngTip: "Chaîne Newgrounds officielle d'Apte Sodomie crédit à peaceful pour le sprite du bouton",
+        wikiTip: "Page UTAU Wiki officielle d'Apte Sodomie",
+        profileHeading: "Apte Sodomie",
+        labelWesternName: "Nom occidental :",
+        valWesternName: "Apto Sodo",
+        labelFrenchName: "Nom français :",
+        valFrenchName: "Apte Sodomie",
+        labelJapaneseName: "Nom japonais :",
+        valJapaneseName: "アプト・ソド",
+        labelAge: "Âge :",
+        labelGender: "Genre :",
+        valTrafficCone: "Cône de signalisation",
+        techHeading: "Détails techniques",
+        techCreator: "Apte Sodomie créé par : Reniophobia",
+        labelVoiceProvider: "Fournisseur de voix :",
+        valVoiceProvider: "Gloamie",
+        labelManagedBy: "Géré par :",
+        valManagedBy: "Reniophobia, Jaidthestar",
+        badgeEncoding: "type d'encodage",
+        badgeEncodingVal: "N/A",
+        badgeLetter: "A",
+        badgeRomanji: "BASÉ ROMANJI",
+        badgePlatform: "UTAU PC",
+        distHeading: "Distribution de la banque vocale",
+        distText: "Clique sur l'icône d'Apte Sodomie pour l'anglais ARPAsing, single pitch, sans Appends. Le japonais CVVC arrive bientôt.",
+        termsHeading: "Conditions d'utilisation",
+        termR18: "Contenu R-18 autorisé ? Autorisation requise",
+        termCommVoice: "Usage commercial de la voix autorisé ? Autorisation requise",
+        termCommChar: "Usage commercial du personnage autorisé ? Autorisation requise",
+        termDeriv: "Ces conditions s'appliquent-elles aux personnages/voix dérivés ? Oui, même aux dérivés créés sans permission",
+        charHeading: "Détails du personnage",
+        labelHeight: "Taille :",
+        labelWeight: "Poids :",
+        charLikes1: "Aime : Fanta, tarte aux bleuets. Son QI est de 60-70, c'est une bakudere ; si elle voyait un cône de signalisation bosselé ou rayé, elle le traiterait comme une personne blessée et se précipiterait pour lui donner les premiers secours.",
+        charLikes2: "Et si l'un était cassé, déchiré ou écrasé ?",
+        charLikes3: "Elle réagirait comme si elle venait d'être témoin d'un accident de voiture mortel."
+      },
+      ja: {
+        audioToggleTip: "再生 / 一時停止",
+        credit1: "クレジット：2ndgear",
+        credit2: "クレジット：jaidthestar",
+        credit3: "クレジット：peaceful",
+        avatarTip: "音源ダウンロード ボイスプロデューサー：jaidthestar、音声提供：gloamie",
+        renderTip: "クレジット：reniophobia",
+        ytTip: "公式アプト・ソド YouTubeチャンネル",
+        ngTip: "公式アプト・ソド Newgroundsチャンネル ボタンスプライトのクレジット：peaceful",
+        wikiTip: "公式アプト・ソド UTAU Wikiページ",
+        profileHeading: "アプト・ソド",
+        labelWesternName: "英語表記名：",
+        valWesternName: "Apto Sodo",
+        labelFrenchName: "フランス語表記名：",
+        valFrenchName: "Apte Sodomie",
+        labelJapaneseName: "日本語表記名：",
+        valJapaneseName: "アプト・ソド",
+        labelAge: "年齢：",
+        labelGender: "性別：",
+        valTrafficCone: "三角コーン",
+        techHeading: "技術情報",
+        techCreator: "アプト・ソド制作：Reniophobia",
+        labelVoiceProvider: "音声提供：",
+        valVoiceProvider: "Gloamie",
+        labelManagedBy: "管理：",
+        valManagedBy: "Reniophobia, Jaidthestar",
+        badgeEncoding: "文字コード",
+        badgeEncodingVal: "該当なし",
+        badgeLetter: "ロ",
+        badgeRomanji: "ローマ字表記",
+        badgePlatform: "PC版UTAU",
+        distHeading: "音源配布について",
+        distText: "アプトのアイコンをクリックすると英語ARPAsing音源がとれるよ（単音階・アペンドなし）。日本語CVVCは制作中。",
+        termsHeading: "利用規約",
+        termR18: "R-18（成人向け）コンテンツは許可されますか？ 要許可",
+        termCommVoice: "音源の商用利用は許可されますか？ 要許可",
+        termCommChar: "キャラクターの商用利用は許可されますか？ 要許可",
+        termDeriv: "派生キャラクター・音源にもこの規約は適用されますか？ はい、無許可で作成された派生にも適用されます",
+        charHeading: "キャラクター詳細",
+        labelHeight: "身長：",
+        labelWeight: "体重：",
+        charLikes1: "好きなもの：ファンタ、ブルーベリーパイ。知能指数（IQ）は60〜70のバカデレ。へこんだり傷ついた三角コーンを見るとけが人のように扱い、急いで応急処置をしようとします。",
+        charLikes2: "もし壊れたり、破れたり、ぺちゃんこになっていたら？",
+        charLikes3: "まるで重大な交通事故を目撃したかのように反応します。"
+      }
+    };
+
+    const audioEl = document.getElementById("bg-audio");
+    const playPauseBtn = document.getElementById("audio-toggle");
+    const volSlider = document.getElementById("volume-slider");
+    const volBox = document.getElementById("volume-wrap");
+    const iconLink = document.getElementById("avatar-link");
+    const artBox = document.getElementById("render-wrap");
+    const ytBtn = document.getElementById("yt-link");
+    const ngBtn = document.getElementById("ng-link");
+    const wikiBtn = document.getElementById("wiki-link");
+
+    let activeLang = "en";
+    let currentSong = "audio.mp3";
+    let chance2 = 1 / 50;
+    let chance3 = 1 / 100;
+    let backToMain = false;
+    let keysTyped = "";
+
+    function setTip(el, text, withAria) {
+      el.title = text;
+      if (withAria) el.setAttribute("aria-label", text);
+    }
+
+    function updateVolTip() {
+      const pack = langData[activeLang] || langData.en;
+      if (currentSong === "audio2.mp3") {
+        volBox.title = pack.credit2;
+      } else if (currentSong === "audio3.mp3") {
+        volBox.title = pack.credit3;
+      } else {
+        volBox.title = pack.credit1;
+      }
+    }
+
+    function setLanguage(chosen) {
+      activeLang = langData[chosen] ? chosen : "en";
+      const pack = langData[activeLang];
+
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const k = el.getAttribute("data-i18n");
+        if (pack[k]) el.textContent = pack[k];
+      });
+
+      setTip(playPauseBtn, pack.audioToggleTip, true);
+      setTip(iconLink, pack.avatarTip, true);
+      setTip(artBox, pack.renderTip, false);
+      setTip(ytBtn, pack.ytTip, true);
+      setTip(ngBtn, pack.ngTip, true);
+      setTip(wikiBtn, pack.wikiTip, true);
+      updateVolTip();
+
+      document.documentElement.lang = activeLang;
+      document.querySelectorAll(".flag-btn").forEach((b) => {
+        b.classList.toggle("active", b.getAttribute("onclick") === `setLanguage('${activeLang}')`);
+      });
+    }
+
+    function playSong(file, loopIt, returnAfter) {
+      backToMain = returnAfter;
+      currentSong = file;
+      if (audioEl.getAttribute("src") !== file) {
+        audioEl.setAttribute("src", file);
+        audioEl.load();
+      }
+      audioEl.loop = loopIt;
+      updateVolTip();
+      audioEl.play().catch((err) => console.warn(err));
+    }
+
+    function rollSong() {
+      const n = Math.random();
+      if (n < chance3) {
+        playSong("audio3.mp3", false, true);
+      } else if (n < chance2) {
+        playSong("audio2.mp3", false, true);
+      } else {
+        playSong("audio.mp3", true, false);
+      }
+    }
+
+    setLanguage("en");
+    audioEl.volume = 0.4;
+    audioEl.loop = true;
+    volSlider.value = "0.4";
+    updateVolTip();
+
+    playPauseBtn.addEventListener("click", () => {
+      if (!audioEl.paused) {
+        audioEl.pause();
+      } else {
+        rollSong();
+      }
+    });
+
+    audioEl.addEventListener("ended", () => {
+      if (backToMain) {
+        playSong("audio.mp3", true, false);
+      } else if (!audioEl.loop) {
+        rollSong();
+      }
+    });
+
+    volSlider.addEventListener("input", () => {
+      audioEl.volume = parseFloat(volSlider.value);
+      if (audioEl.volume > 0 && audioEl.muted) audioEl.muted = false;
+    });
+
+    document.addEventListener("keydown", (ev) => {
+      const t = ev.target && ev.target.tagName;
+      if (t === "INPUT" || t === "TEXTAREA" || (ev.target && ev.target.isContentEditable)) return;
+      if (ev.ctrlKey || ev.metaKey || ev.altKey || ev.key.length !== 1) return;
+
+      keysTyped = (keysTyped + ev.key.toLowerCase()).slice(-5);
+      if (keysTyped === "daisy") {
+        keysTyped = "";
+        chance2 = 0;
+        chance3 = 0;
+        playSong("audio2.mp3", false, true);
+      } else if (keysTyped.endsWith("m3")) {
+        keysTyped = "";
+        chance2 = 0;
+        chance3 = 0;
+        playSong("audio3.mp3", false, true);
+      }
+    });
+  </script>
+</body>
+</html>
